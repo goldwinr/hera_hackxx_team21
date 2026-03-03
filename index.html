@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Safety App</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_KEY"></script>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Stealth Mode -->
+    <div id="stealthScreen" class="card">
+      <h1 class="weather">🌤 30°C Sunny</h1>
+      <p>Chennai Weather</p>
+      <button id="toggleBtn">Hold for Options</button>
+    </div>
+
+    <!-- Emergency Dashboard -->
+    <div id="dashboard" class="card hidden">
+      <h2>🚨 Emergency Dashboard</h2>
+      <button class="sos-btn" onclick="sendSOS()">SEND SOS</button>
+      <div id="map"></div>
+    </div>
+
+  </div>
+
+<script>
+let pressTimer;
+const toggleBtn = document.getElementById("toggleBtn");
+const stealthScreen = document.getElementById("stealthScreen");
+const dashboard = document.getElementById("dashboard");
+
+toggleBtn.addEventListener("mousedown", () => {
+  pressTimer = window.setTimeout(() => {
+    stealthScreen.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+  }, 1500);
+});
+
+toggleBtn.addEventListener("mouseup", () => {
+  clearTimeout(pressTimer);
+});
+
+function sendSOS() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(position => {
+      fetch("http://localhost:3000/api/sendSOS", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        })
+      })
+      .then(res => res.json())
+      .then(data => alert("SOS Sent Successfully"))
+      .catch(err => alert("Error sending SOS"));
+    });
+  }
+}
+
+function initMap() {
+  const map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 5,
+    center: { lat: 20.5937, lng: 78.9629 }
+  });
+}
+
+window.onload = initMap;
+</script>
+
+</body>
+</html>
